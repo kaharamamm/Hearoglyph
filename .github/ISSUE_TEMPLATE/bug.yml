@@ -1,0 +1,11 @@
+name: Bug
+description: Something does not work
+body:
+  - type: textarea
+    attributes: {label: What happened, description: "What you did, what you expected and what you saw. Leave out private speech."}
+    validations: {required: true}
+  - type: input
+    attributes: {label: Version and Windows version}
+    validations: {required: true}
+  - type: input
+    attributes: {label: Way of writing and graphics card, placeholder: "Most accurate, RTX 3060"}

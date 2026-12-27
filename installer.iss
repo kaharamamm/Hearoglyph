@@ -1,0 +1,46 @@
+﻿; ISCC.exe installer.iss   (after PyInstaller)
+#define V Trim(FileRead(FileOpen("hearoglyph\version.txt")))
+[Setup]
+AppId={{8E1B6B0C-5B1E-4C39-9B52-3C1D7A4E9F21}
+AppName=Hearoglyph
+AppVersion={#V}
+AppPublisher=MCVC Games
+AppPublisherURL=https://mcvcgames.com/
+AppCopyright=Copyright (c) 2026 Ahmet Kadir Zengin, MCVC Games
+VersionInfoVersion={#V}
+DefaultDirName={autopf}\Hearoglyph
+DisableDirPage=no
+DisableProgramGroupPage=yes
+PrivilegesRequired=lowest
+ArchitecturesAllowed=x64compatible
+ArchitecturesInstallIn64BitMode=x64compatible
+MinVersion=10.0.17763
+LicenseFile=LICENSE
+AppMutex=MCVCGames.Hearoglyph
+SetupIconFile=assets\hearoglyph.ico
+UninstallDisplayIcon={app}\Hearoglyph.exe
+OutputDir=release
+OutputBaseFilename=Hearoglyph-Setup-{#V}
+Compression=lzma2/max
+SolidCompression=yes
+WizardStyle=modern
+ShowLanguageDialog=auto
+[Languages]
+Name: "en"; MessagesFile: "compiler:Default.isl"
+Name: "tr"; MessagesFile: "compiler:Languages\Turkish.isl"
+[Messages]
+en.SelectDirBrowseLabel=Choose a drive with room: the speech models (0.5 to 5.3 GB) are kept in the same folder.
+tr.SelectDirBrowseLabel=Yeri olan bir sürücü seçin: konuşma modelleri de (0,5 - 5,3 GB) bu klasörde durur.
+[Tasks]
+Name: "desktopicon"; Description: "{cm:CreateDesktopIcon}"
+[InstallDelete]
+Type: filesandordirs; Name: "{app}\_internal"
+[Files]
+Source: "dist\Hearoglyph\*"; DestDir: "{app}"; Flags: ignoreversion recursesubdirs createallsubdirs
+[Icons]
+Name: "{autoprograms}\Hearoglyph"; Filename: "{app}\Hearoglyph.exe"
+Name: "{autodesktop}\Hearoglyph"; Filename: "{app}\Hearoglyph.exe"; Tasks: desktopicon
+[Run]
+Filename: "{app}\Hearoglyph.exe"; Description: "{cm:LaunchProgram,Hearoglyph}"; Flags: nowait postinstall skipifsilent
+[UninstallDelete]
+Type: filesandordirs; Name: "{app}\data"

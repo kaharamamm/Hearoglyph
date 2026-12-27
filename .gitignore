@@ -1,0 +1,14 @@
+.venv/
+.cache/
+__pycache__/
+build/
+dist/
+release/
+data/
+build_version.txt
+icon/concepts/
+test/clips/
+test/shots/
+test/*.wav
+test/*.txt
+test/icons.png
