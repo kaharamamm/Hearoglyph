@@ -59,7 +59,7 @@ ISCC.exe installer.iss                           # Inno Setup 6; the result is i
 
 `test\live.py` and `tools\media.py` play into the output named "Steam Streaming Speakers" so nothing is heard; change `OUT` / `OUTPUT` for another silent one. `tools\media.py` also needs ffmpeg and three spoken files in `build\media`.
 
-**To finish a change:** run `window.py` and `live.py`, look at the pictures in `test\shots`, update the README, `CHANGELOG.md` and this page, then commit and push. A new version number goes only into `hearoglyph/version.txt` (and the README's badge and picture names).
+**To finish a change:** run `window.py` and `live.py`, look at the pictures in `test\shots`, update the README, `CHANGELOG.md` and this page, then commit and push. A new version number goes only into `hearoglyph/version.txt` (and `docs/media/badge-version.svg` and the README's text and picture names).
 
 ## Traps
 

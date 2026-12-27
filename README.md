@@ -8,9 +8,9 @@
 
 The other side of a call, a video, a stream or your own microphone. For Windows, in English and Turkish.
 
-[![Version 1.0.0](https://img.shields.io/badge/version-1.0.0-dca544)](CHANGELOG.md)
-[![Platform: Windows 10 and 11](https://img.shields.io/badge/platform-Windows%2010%20%7C%2011-555)](#get-it)
-[![Licence: MCVC Games License 1.1](https://img.shields.io/badge/licence-MCVC%20Games%201.1-dca544)](LICENSE)
+[![Version 1.0.0](docs/media/badge-version.svg)](CHANGELOG.md)
+[![Platform: Windows 10 and 11](docs/media/badge-platform.svg)](#get-it)
+[![Licence: MCVC Games License 1.1](docs/media/badge-licence.svg)](LICENSE)
 
 [Get it](#get-it) · [Features](#features) · [How accurate is it?](#how-accurate-is-it) · [Privacy](#privacy) · [Türkçe](#türkçe)
 
