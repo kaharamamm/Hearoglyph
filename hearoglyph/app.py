@@ -8,7 +8,7 @@ import tkinter as tk
 import webbrowser
 from tkinter import filedialog, ttk
 
-from . import download, keys, texts
+from . import assistant, download, keys, texts
 from .paths import DATA, RES, VERSION, load_settings, save_settings
 
 BACK, FIELD, TEXT, FAINT, ACCENT = "#1f2326", "#282d31", "#eceae4", "#9aa0a3", "#d9a441"
@@ -61,6 +61,7 @@ class App(tk.Tk):
         self.ui = self.settings.get("ui") if self.settings.get("ui") in ("en", "tr") else texts.windows_language()
         self.events = queue.Queue()
         self.engine = self.page = None
+        self.sections = self._sections() if assistant.available() else None
         self.listeners = {}                      # who -> Listener
         self.paragraphs, self.live = [], {}      # [(who, text)], who -> (text, new paragraph)
         self.history = []                        # [(time, text)] of what was copied
@@ -69,7 +70,9 @@ class App(tk.Tk):
             self.keys.start()
         self.protocol("WM_DELETE_WINDOW", self.quit_app)
         tier = self.settings.get("tier")
-        if tier in download.TIERS and not download.missing(tier):
+        if self.sections and self.settings.get("section") == "assistant" and not download.missing("fast"):
+            self.open_assistant()
+        elif tier in download.TIERS and not download.missing(tier):
             self.start(tier)
         else:
             self.show(SetupPage)
@@ -93,7 +96,45 @@ class App(tk.Tk):
         if self.page:
             self.page.destroy()
         self.page = page(self)
+        if self.sections:
+            here = "write" if page is MainPage else "assistant" if page.__name__ == "Assistant" else None
+            for name, b in self.section_buttons.items():
+                b.config(style="Main.TButton" if name == here else "TButton")
+            self.sections.pack(fill="x") if here else self.sections.pack_forget()
         self.page.pack(fill="both", expand=True)
+
+    def _sections(self):
+        """Writing along and the assistant; only one of them is loaded at a time."""
+        bar = ttk.Frame(self, padding=(self.px(12), self.px(10), self.px(12), 0))
+        self.section_buttons = {}
+        for name, command in (("write", self.open_writing), ("assistant", self.open_assistant)):
+            b = ttk.Button(bar, text=self.t("section_" + name), command=command)
+            b.pack(side="left")
+            self.section_buttons[name] = b
+        return bar
+
+    def open_writing(self):
+        if isinstance(self.page, MainPage):
+            return
+        self.keep(section="write")
+        tier = self.settings.get("tier")
+        if tier in download.TIERS and not download.missing(tier):
+            self.start(tier)
+        else:
+            self.show(SetupPage)
+
+    def open_assistant(self):
+        from .assistant.page import Assistant
+        if isinstance(self.page, Assistant):
+            return
+        if download.missing("fast"):             # it listens with these models
+            return self.show(SetupPage)
+        self.keep(section="assistant")
+        self.stop()
+        self.minsize(self.px(740), self.px(510))
+        if self.winfo_width() < self.px(740):
+            self.geometry(f"{self.px(760)}x{self.px(600)}")
+        self.show(Assistant)
 
     def start(self, tier):
         """Loads the models of a tier and opens the main page."""
@@ -170,6 +211,7 @@ class App(tk.Tk):
             self.page.cancel.set()
         self.keys.stop()
         self.stop()
+        self.page.destroy()      # the assistant closes its voice and sound here
         self.destroy()
 
     def _tick(self):
@@ -653,6 +695,8 @@ class SettingsPage(ttk.Frame):
         def language(_):
             app.ui = names[ui.get()]
             app.keep(ui=app.ui)
+            for name, b in getattr(app, "section_buttons", {}).items():
+                b.config(text=app.t("section_" + name))
             app.show(SettingsPage)
         ui.bind("<<ComboboxSelected>>", language)
         ttk.Label(grid, text=f'{t("quality")}: {t(app.engine.tier)}').grid(row=1, column=0, sticky="w", pady=px(3))
@@ -686,6 +730,8 @@ class SettingsPage(ttk.Frame):
         self._small(" ".join((t("l1"), t("l2"), t("l3"))), px(6))
         self._small(t("parts"), px(2))
         self._small(f'{t("data_text")} {DATA}', px(2))
+        if app.sections:
+            self._small(t("assistant_text"), px(2))
         row = ttk.Frame(self)
         row.pack(fill="x", pady=(px(8), px(6)))
         ttk.Button(row, text=t("licence"), command=lambda: self._read("LICENSE")).pack(side="left")

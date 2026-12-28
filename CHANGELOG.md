@@ -1,5 +1,10 @@
 # Changelog
 
+## Next (from the source)
+
+- The assistant, an optional section: listens to a call, answers from your files and notes, and says the answer in your own voice. Set up with [docs/assistant.md](docs/assistant.md).
+- `tools\shortcuts.ps1` puts the app, run from its source, on the desktop and in the Start menu.
+
 ## 1.0.0 (not released yet)
 
 - Live text from the computer's sound, the microphone or both, with the two sides marked.

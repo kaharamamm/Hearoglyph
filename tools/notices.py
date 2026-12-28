@@ -32,6 +32,8 @@ if exe.exists():
 head = ["Hearoglyph ships the open-source parts below. Each keeps its own licence.", ""] + [f"- {n} {v} ({lic})".replace("  ", " ") for n, v, _, lic in PARTS]
 head += ["", "Downloaded by the app from their official sources, not shipped with it:", "- Whisper models by OpenAI, converted for CTranslate2 (MIT; text below)",
          "- NVIDIA cuBLAS, for computers with an NVIDIA card (NVIDIA's own licence, kept beside it as License.txt)", "",
+         "Installed by the person for the optional assistant, not shipped with it:", "- Chatterbox Multilingual and its model, with the Perth watermark, by Resemble AI (MIT); it brings PyTorch and others under their own licences",
+         "- Claude Code (Anthropic's terms), VB-CABLE (VB-Audio, donationware), pdftotext from Git for Windows (GPL)", "",
          "Microsoft's Visual C++ runtime files are shipped under Microsoft's redistribution terms.", ""]
 body = []
 for n, v, texts, lic in PARTS + [("Whisper models", "", [L / "whisper.txt"], "MIT")]:

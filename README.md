@@ -4,15 +4,15 @@
 
 # Hearoglyph
 
-**Turns the speech on your computer into text you can copy, live and without sending it anywhere.**
+**Turns the speech on your computer into text you can copy, live and on your own computer.**
 
-The other side of a call, a video, a stream or your own microphone. For Windows, in English and Turkish.
+The other side of a call, a video, a stream or your own microphone. And if you like, an assistant that answers the call in your own voice. For Windows, in English and Turkish.
 
 [![Version 1.0.0](docs/media/badge-version.svg)](CHANGELOG.md)
 [![Platform: Windows 10 and 11](docs/media/badge-platform.svg)](#get-it)
 [![Licence: MCVC Games License 1.1](docs/media/badge-licence.svg)](LICENSE)
 
-[Get it](#get-it) · [Features](#features) · [How accurate is it?](#how-accurate-is-it) · [Privacy](#privacy) · [Türkçe](#türkçe)
+[Get it](#get-it) · [Features](#features) · [Assistant](#the-assistant) · [How accurate is it?](#how-accurate-is-it) · [Privacy](#privacy) · [Türkçe](#türkçe)
 
 <img src="docs/media/hearoglyph-hero-v1.0.0.png" alt="Hearoglyph beside its window: a question from the call, an answer from the microphone, and the next question being written in grey" width="100%">
 
@@ -57,6 +57,19 @@ Text appears in grey while someone is still speaking and turns white when it is 
   </tr>
 </table>
 
+## The assistant
+
+<table>
+  <tr>
+    <td width="50%" valign="top"><img src="docs/media/hearoglyph-assistant.png" alt="The assistant's conversation: questions from the other side, its answers, and one waiting to be said" width="100%"><br><b>It answers the call.</b> It hears the question, writes the answer and says it in your own cloned voice. By itself, or only when you press <b>Say it</b>.</td>
+    <td width="50%" valign="top"><img src="docs/media/hearoglyph-assistant-knowledge.png" alt="The knowledge page with files and unanswered questions" width="100%"><br><b>It knows what you tell it.</b> Add files or notes. What it doesn't know it doesn't make up; it keeps the question for you.</td>
+  </tr>
+</table>
+
+It always opens by saying that it is an AI assistant. The voice is made on your computer, free of charge. The answers come from Claude, so **what is said in the call and what you add are sent to Claude as text** while you use this section.
+
+It is new and optional, runs from the source, and needs an NVIDIA card, a voice tool, Claude Code and a virtual microphone: [how to set it up](docs/assistant.md).
+
 ## How accurate is it?
 
 Words it got wrong, measured on people reading sentences aloud ([FLEURS](https://huggingface.co/datasets/google/fleurs)), once clean and once with noise added:
@@ -71,18 +84,19 @@ The first two rows come from 40 sentences per language, the last from 10, so rea
 
 ## Privacy
 
-- Speech is turned into text on your computer. Neither the sound nor the text is sent anywhere.
-- Sound is never saved. Text is saved only when you press **Save as a file**.
-- There is no account and no tracking. The app goes online only to download the speech models.
+- Speech is turned into text on your computer. While you write down, neither the sound nor the text is sent anywhere.
+- The optional [assistant](docs/assistant.md) sends the text of the call and what you added to Claude. The sound stays on your computer. Until you set it up, it isn't there.
+- The sound of a call is never saved. Text is saved only when you press **Save as a file**.
+- There is no account and no tracking. Apart from the assistant, the app goes online only to download the speech models.
 - Tell the people you talk to that you use it. In many places you need their permission.
 
 ## How it is built
 
-Python 3.12 and Tkinter. WASAPI loopback captures the sound, Silero VAD finds the speech, and [faster-whisper](https://github.com/SYSTRAN/faster-whisper) (CTranslate2) runs OpenAI's Whisper models. A fast model writes the live text and the large one the final text. What each file does, and how to test and build: [AGENTS.md](AGENTS.md).
+Python 3.12 and Tkinter. WASAPI loopback captures the sound, Silero VAD finds the speech, and [faster-whisper](https://github.com/SYSTRAN/faster-whisper) (CTranslate2) runs OpenAI's Whisper models. A fast model writes the live text and the large one the final text. The assistant uses [Chatterbox](https://github.com/resemble-ai/chatterbox) for the voice and Claude Code for the answers. What each file does, and how to test and build: [AGENTS.md](AGENTS.md).
 
 ## Türkçe
 
-Hearoglyph bilgisayarındaki konuşmayı canlı olarak kopyalanabilir metne çevirir: görüşmenin karşı tarafı, bir video, bir yayın veya kendi mikrofonun. Her şey bilgisayarında çalışır, ses de metin de dışarı gönderilmez. Uygulama Windows'un diline göre Türkçe açılır; dili Ayarlar'dan değiştirebilirsin.
+Hearoglyph bilgisayarındaki konuşmayı canlı olarak kopyalanabilir metne çevirir: görüşmenin karşı tarafı, bir video, bir yayın veya kendi mikrofonun. Yazıya dökme bilgisayarında çalışır, ses de metin de dışarı gönderilmez. İsteğe bağlı Asistan bölümü görüşmede karşı tarafı dinler, eklediğin bilgilerden cevap verir ve cevabı senin sesinle söyler; bunun için görüşmenin yazısı ve eklediklerin Claude'a gider, ses bilgisayarında kalır. Her görüşmeye yapay zekâ olduğunu söyleyerek başlar. Kurulumu: [docs/assistant.md](docs/assistant.md). Uygulama Windows'un diline göre Türkçe açılır; dili Ayarlar'dan değiştirebilirsin.
 
 ## Continue the project
 
