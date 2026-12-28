@@ -29,8 +29,8 @@ ShowLanguageDialog=auto
 Name: "en"; MessagesFile: "compiler:Default.isl"
 Name: "tr"; MessagesFile: "compiler:Languages\Turkish.isl"
 [Messages]
-en.SelectDirBrowseLabel=Choose a drive with room: the speech models (0.5 to 5.3 GB) are kept in the same folder.
-tr.SelectDirBrowseLabel=Yeri olan bir sürücü seçin: konuşma modelleri de (0,5 - 5,3 GB) bu klasörde durur.
+en.SelectDirBrowseLabel=Choose a drive with room: the speech models (0.5 to 5.3 GB) are kept in the same folder. The optional assistant needs about 15 GB more.
+tr.SelectDirBrowseLabel=Yeri olan bir sürücü seçin: konuşma modelleri de (0,5 - 5,3 GB) bu klasörde durur. İsteğe bağlı asistan yaklaşık 15 GB daha ister.
 [Tasks]
 Name: "desktopicon"; Description: "{cm:CreateDesktopIcon}"
 [InstallDelete]
@@ -42,5 +42,15 @@ Name: "{autoprograms}\Hearoglyph"; Filename: "{app}\Hearoglyph.exe"
 Name: "{autodesktop}\Hearoglyph"; Filename: "{app}\Hearoglyph.exe"; Tasks: desktopicon
 [Run]
 Filename: "{app}\Hearoglyph.exe"; Description: "{cm:LaunchProgram,Hearoglyph}"; Flags: nowait postinstall skipifsilent
-[UninstallDelete]
-Type: filesandordirs; Name: "{app}\data"
+[CustomMessages]
+en.KeepData=Also delete the speech models, your settings, and the assistant's voice, recordings and knowledge?
+tr.KeepData=Konuşma modelleri, ayarların ve asistanın sesi, kayıtları ve bilgileri de silinsin mi?
+[Code]
+procedure CurUninstallStepChanged(Step: TUninstallStep);
+begin
+  if (Step = usPostUninstall) and DirExists(ExpandConstant('{app}\data')) then
+    if SuppressibleMsgBox(CustomMessage('KeepData'), mbConfirmation, MB_YESNO or MB_DEFBUTTON2, IDNO) = IDYES then begin
+      DelTree(ExpandConstant('{app}\data'), True, True, True);
+      RemoveDir(ExpandConstant('{app}'));
+    end;
+end;

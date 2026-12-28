@@ -7,6 +7,9 @@ def dist(name, *extra):
     d = metadata.distribution(name)
     t = [Path(d.locate_file(f)) for f in d.files if re.search(r"licen[cs]e|notice|copying", f.name, re.I) and f.suffix.lower() in ("", ".txt", ".md", ".rst", ".apache", ".bsd")]
     return d.version, t + [L / e for e in extra]
+def pdfium():
+    d = metadata.distribution("pypdfium2")
+    return d.version, [Path(d.locate_file(f)) for f in d.files if "/licenses/" in f.as_posix() and not re.search("/android/|musl|v8_xfa|CC-BY", f.as_posix())]
 # package: (version, texts), note
 PARTS = [
     ("faster-whisper", *dist("faster-whisper"), "MIT"), ("CTranslate2", *dist("ctranslate2", "ctranslate2.txt"), "MIT"),
@@ -15,6 +18,7 @@ PARTS = [
     ("tokenizers", *dist("tokenizers", "tokenizers.txt"), "Apache-2.0"), ("ONNX Runtime", *dist("onnxruntime"), "MIT"),
     ("Silero VAD (model, in faster-whisper)", "", [L / "silero-vad.txt"], "MIT"), ("NumPy, with OpenBLAS", *dist("numpy"), "BSD-3-Clause and others"),
     ("PyAudioWPatch", *dist("pyaudiowpatch"), "MIT"), ("PortAudio (in PyAudioWPatch)", "", [L / "portaudio.txt"], "MIT"),
+    ("pypdfium2, with PDFium", *pdfium(), "BSD-3-Clause, Apache-2.0 and others"),
     ("tqdm", *dist("tqdm"), "MPL-2.0 and MIT; source: https://github.com/tqdm/tqdm"), ("colorama", *dist("colorama"), "BSD-3-Clause"),
     ("typing_extensions", *dist("typing-extensions"), "PSF-2.0"),
     ("Python", sys.version.split()[0], [Path(sys.base_prefix) / "LICENSE.txt"], "PSF-2.0"), ("Tcl/Tk", str(tkinter.TkVersion), [L / "tcl.txt"], "TCL"),
@@ -22,7 +26,7 @@ PARTS = [
     ("zlib", zlib.ZLIB_VERSION, [L / "zlib.txt"], "Zlib"), ("Expat", "", [L / "expat.txt"], "MIT"),
     ("PyInstaller bootloader", metadata.version("pyinstaller"), [L / "pyinstaller.txt"], "GPL-2.0 with an exception for the programs it packs"),
 ]
-KNOWN = {"ctranslate2", "faster_whisper", "tokenizers", "onnxruntime", "numpy", "pyaudiowpatch", "tqdm", "colorama", "typing_extensions", "hearoglyph", "run", "_portaudiowpatch"}
+KNOWN = {"pypdfium2", "pypdfium2_raw", "pypdfium2_cfg", "ctranslate2", "faster_whisper", "tokenizers", "onnxruntime", "numpy", "pyaudiowpatch", "tqdm", "colorama", "typing_extensions", "hearoglyph", "run", "_portaudiowpatch"}
 exe = R / "dist/Hearoglyph/Hearoglyph.exe"
 if exe.exists():
     out = subprocess.run([sys.executable, "-m", "PyInstaller.utils.cliutils.archive_viewer", "-l", "-r", str(exe)], capture_output=True, text=True).stdout
@@ -32,8 +36,10 @@ if exe.exists():
 head = ["Hearoglyph ships the open-source parts below. Each keeps its own licence.", ""] + [f"- {n} {v} ({lic})".replace("  ", " ") for n, v, _, lic in PARTS]
 head += ["", "Downloaded by the app from their official sources, not shipped with it:", "- Whisper models by OpenAI, converted for CTranslate2 (MIT; text below)",
          "- NVIDIA cuBLAS, for computers with an NVIDIA card (NVIDIA's own licence, kept beside it as License.txt)", "",
-         "Installed by the person for the optional assistant, not shipped with it:", "- Chatterbox Multilingual and its model, with the Perth watermark, by Resemble AI (MIT); it brings PyTorch and others under their own licences",
-         "- Claude Code (Anthropic's terms), VB-CABLE (VB-Audio, donationware), pdftotext from Git for Windows (GPL)", "",
+         "Downloaded for the optional assistant when the person sets it up, not shipped with it:", "- Chatterbox Multilingual and its model, with the Perth watermark, by Resemble AI (MIT); it brings PyTorch and others under their own licences",
+         "- uv by Astral (MIT or Apache-2.0) and Python (PSF-2.0), to install them", "",
+         "Installed by the person for the optional assistant:",
+         "- Claude Code (Anthropic's terms), VB-CABLE (VB-Audio, donationware)", "",
          "Microsoft's Visual C++ runtime files are shipped under Microsoft's redistribution terms.", ""]
 body = []
 for n, v, texts, lic in PARTS + [("Whisper models", "", [L / "whisper.txt"], "MIT")]:

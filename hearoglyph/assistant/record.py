@@ -284,8 +284,13 @@ class Recorder(tk.Tk):
         self.destroy()
 
 
-if __name__ == "__main__":
+def main():
+    global TEXTS
     H.ctypes.windll.shcore.SetProcessDpiAwareness(1)
     words.language = load_settings().get("ui") or windows_language()
     TEXTS = TEXTS_TR if words.language == "tr" else TEXTS_EN
     Recorder().mainloop()
+
+
+if __name__ == "__main__":
+    main()

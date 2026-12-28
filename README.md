@@ -68,7 +68,7 @@ Text appears in grey while someone is still speaking and turns white when it is 
 
 It always opens by saying that it is an AI assistant. The voice is made on your computer, free of charge. The answers come from Claude, so **what is said in the call and what you add are sent to Claude as text** while you use this section.
 
-It is new and optional, runs from the source, and needs an NVIDIA card, a voice tool, Claude Code and a virtual microphone: [how to set it up](docs/assistant.md).
+It is new and optional. It needs an NVIDIA card with 8 GB of memory, Claude Code and a virtual microphone; the app installs the voice tool itself: [how to set it up](docs/assistant.md).
 
 ## How accurate is it?
 
@@ -85,7 +85,7 @@ The first two rows come from 40 sentences per language, the last from 10, so rea
 ## Privacy
 
 - Speech is turned into text on your computer. While you write down, neither the sound nor the text is sent anywhere.
-- The optional [assistant](docs/assistant.md) sends the text of the call and what you added to Claude. The sound stays on your computer. Until you set it up, it isn't there.
+- The optional [assistant](docs/assistant.md) sends the text of the call and what you added to Claude. The sound stays on your computer. Until you set it up, it does nothing.
 - The sound of a call is never saved. Text is saved only when you press **Save as a file**.
 - There is no account and no tracking. Apart from the assistant, the app goes online only to download the speech models.
 - Tell the people you talk to that you use it. In many places you need their permission.
@@ -106,6 +106,6 @@ The current state, the rules and what comes next are in [AGENTS.md](AGENTS.md). 
 
 [MCVC Games License 1.1](LICENSE). Free to use, also for paid work. You may read the code; changing, copying or selling it needs permission: mcvcgamesdev@gmail.com.
 
-The open-source parts keep their own licences, listed in full in [THIRD-PARTY-NOTICES.txt](THIRD-PARTY-NOTICES.txt). The main ones are faster-whisper, CTranslate2, Whisper, Silero VAD, ONNX Runtime and PyAudioWPatch.
+The open-source parts keep their own licences, listed in full in [THIRD-PARTY-NOTICES.txt](THIRD-PARTY-NOTICES.txt). The main ones are faster-whisper, CTranslate2, Whisper, Silero VAD, ONNX Runtime, PyAudioWPatch and PDFium.
 
 © 2026 [MCVC Games](https://mcvcgames.com/) · [Ahmet Kadir Zengin](https://ahmetkadirzengin.com/)

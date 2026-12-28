@@ -1,5 +1,6 @@
 """Writes the answers. Any engine with ask(text), cancel(), close() and the same events can take Claude's place."""
 import json, os, re, subprocess, tempfile, threading, time
+from . import claude, start
 from .words import rules, t
 
 
@@ -10,9 +11,9 @@ class Claude:
         self.times = {}
         self.f = tempfile.NamedTemporaryFile("w", suffix=".txt", encoding="utf8", delete=False)          # too long for a command line
         self.f.write(rules() + (knowledge.strip() or t("no_knowledge"))); self.f.close()
-        cmd = ["claude", "-p", "--model", model, "--input-format", "stream-json", "--output-format", "stream-json", "--include-partial-messages", "--verbose",
+        cmd = [claude() or "claude", "-p", "--model", model, "--input-format", "stream-json", "--output-format", "stream-json", "--include-partial-messages", "--verbose",
                "--strict-mcp-config", "--setting-sources", "", "--tools", "", "--no-session-persistence", "--system-prompt-file", self.f.name]
-        self.p = subprocess.Popen(cmd, stdin=subprocess.PIPE, stdout=subprocess.PIPE, stderr=subprocess.DEVNULL, encoding="utf8", cwd=tempfile.gettempdir(),
+        self.p = start(cmd, stdin=subprocess.PIPE, stdout=subprocess.PIPE, stderr=subprocess.DEVNULL, encoding="utf8", cwd=tempfile.gettempdir(),
                                   creationflags=subprocess.CREATE_NO_WINDOW)
         threading.Thread(target=self._read, daemon=True).start()
 

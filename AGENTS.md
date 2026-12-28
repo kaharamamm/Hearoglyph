@@ -2,7 +2,7 @@
 
 A Windows app that writes down speech, live and on the person's own computer: what the computer plays, the microphone, or both. The name joins *hear* and *hieroglyph*.
 
-## State (27 December 2026)
+## State (28 December 2026)
 
 - Version 1.0.0 is built and tested. The installer has **not been released**; the README says so.
 - Checked on one PC (Windows 11, RTX 4060 Ti): install, first page, all models from local files, Turkish and English speech on the card and on the processor, two voices at once, uninstall. The model download was tested on its own, with an interruption.
@@ -12,14 +12,13 @@ A Windows app that writes down speech, live and on the person's own computer: wh
 ## The assistant (28 December 2026)
 
 - The owner wanted it inside Hearoglyph, not as an app of its own. What it needs and sends: [docs/assistant.md](docs/assistant.md).
-- Two sections, "Write down" and "Assistant" (`App._sections`). Only one is loaded at a time; the last one used opens. The buttons show only when the voice tool, `data/assistant/voice.wav` and `claude` are there, and never in the packed build.
-- `hearoglyph/assistant/`: `page.py` (pages), `talk.py` (when and how to answer; no window), `listen.py` (programs, calls, one program's sound), `brain.py` (Claude), `knowledge.py` (files, notes, open questions), `speak.py` (voice helper, outputs, virtual microphone), `words.py` (every text and Claude's rules, two languages), `record.py` (voice recorder), `voice/` (runs in the voice tool's own Python; `fast.py` speeds Chatterbox up).
+- Two sections, "Write down" and "Assistant" (`App._sections`). Only one is loaded at a time; the last one used opens. The buttons show only when there is an NVIDIA driver (`assistant.possible`). Until everything is there, "Assistant" opens the set-up page.
+- `hearoglyph/assistant/`: `setup.py` (the set-up page and `Installer`: downloads from `manifest.json`, then uv, Python 3.12 and `voice/packages.txt` into `data/assistant/tool`), `page.py` (pages), `talk.py` (when and how to answer; no window), `listen.py` (programs, calls, one program's sound), `brain.py` (Claude), `knowledge.py` (files, notes, open questions), `speak.py` (voice helper, outputs, virtual microphone), `words.py` (every text and Claude's rules, two languages), `record.py` (voice recorder), `voice/` (runs in the voice tool's own Python; `fast.py` speeds Chatterbox up).
 - **Rules:** it always opens by saying that it is an AI, and no version hides that. Recordings, voices, knowledge and conversations never enter the repository (`data/` is ignored). PortAudio is opened by one thread at a time (`speak.SOUND`), or the app crashes.
 - `data/assistant/settings.json` may point to a voice tool elsewhere (`python`, `models`).
-- **Tested:** whole way with real sound, 5 of 5 questions answered properly, first sound 3 to 4 s after the question. `tools\voice_tool.ps1` installed a second copy that speaks (its model files were copied in; only their addresses and sizes were checked online). **Not tested:** a real call, another computer, an English cloned voice.
-- **Open:** choosing one website instead of the whole browser; packing it for the installer.
+- **Tested:** whole way with real sound, 5 of 5 questions answered properly, first sound 3 to 4 s after the question. The packed app installed the voice tool from the real addresses in 9 minutes, then spoke (`--selftest-assistant`); stopping and going on works. **Not tested:** a real call, another computer, an English cloned voice.
+- **Open:** choosing one website instead of the whole browser.
 
-## Next
 ## Next
 
 1. The owner's yes for the 1.0.0 release. Then change "Get it" in the README to the download.
@@ -68,7 +67,7 @@ dist\Hearoglyph\Hearoglyph.exe --selftest speech.wav report.txt
 ISCC.exe installer.iss                           # Inno Setup 6; the result is in release\
 ```
 
-The assistant's tests are in `test\assistant`: `rules.py`, `knowledge.py <empty folder>`, `pictures.py <empty folder> en|tr`, `sections.py` (changing sections with the real models, 80 s), `mic.py <folder>`, and the whole way: `questions.py <folder> <model folder> <voice.wav>` with the voice tool's Python, then `pythonw whole.py <folder>` (110 s).
+The assistant's tests are in `test\assistant`: `rules.py`, `knowledge.py <empty folder>`, `pictures.py <empty folder> en|tr`, `setup_page.py <empty folder>`, `sections.py` (changing sections with the real models, 80 s), `mic.py <folder>`, and the whole way: `questions.py <folder> <model folder> <voice.wav>` with the voice tool's Python, then `pythonw whole.py <folder>` (110 s).
 
 `test\live.py` and `tools\media.py` play into the output named "Steam Streaming Speakers" so nothing is heard; change `OUT` / `OUTPUT` for another silent one. `tools\media.py` also needs ffmpeg and three spoken files in `build\media`.
 
@@ -79,6 +78,7 @@ The assistant's tests are in `test\assistant`: `rules.py`, `knowledge.py <empty 
 - Whisper invents phrases ("Thank you.") from scraps of sound. `invented()` and the shortest speech length in `engine.py` hold them back.
 - Windows sends no sound at all while nothing plays. `Track.step` counts that time as silence.
 - `av` and `huggingface_hub` are replaced by empty stand-ins in `engine.py`; the app needs neither and they are large.
+- The packed app starts other programs only through `assistant.start`, or they load its libraries instead of their own.
 - Of NVIDIA's files only cuBLAS is needed, not cuDNN.
 - `spec` builds take the licence files as they are at that moment.
 - Files of a running copy are locked: close the app before building or installing.

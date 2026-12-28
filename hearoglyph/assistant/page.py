@@ -1,11 +1,10 @@
 """The assistant's section of the window."""
-import os, subprocess, sys
+import os
 import tkinter as tk
 from tkinter import filedialog, ttk
 
 from .. import app as H, engine as E
-from ..paths import ROOT
-from . import keep, knowledge, load, speak, talk as calls, words
+from . import keep, knowledge, load, setup, speak, talk as calls, words
 from .words import t
 QUICK = (0.6, 0.3)          # end of a sentence and live text: answering needs a quicker end of turn than writing along
 MODES = ("self", "ask", "write")
@@ -201,7 +200,7 @@ class Assistant(ttk.Frame):
         Row(f, self, t("yours"), t("free"), "", True).pack(fill="x")
         row = ttk.Frame(f); row.pack(fill="x", pady=(p(10), 0))
         ttk.Button(row, text=t("hear"), command=lambda: k.speaker.ready and k.speaker.say(words.opening())).pack(side="left")
-        ttk.Button(row, text=t("record"), command=lambda: subprocess.Popen([sys.executable, "-m", "hearoglyph.assistant.record"], cwd=ROOT)).pack(side="left", padx=p(8))
+        ttk.Button(row, text=t("record"), command=setup.record).pack(side="left", padx=p(8))
         ttk.Label(f, text=t("there"), foreground=H.FAINT).pack(anchor="w", pady=(p(14), p(6)))
         there = speak.cable() is not None
         Row(f, self, t("mic"), t("mic_text"), t("ready" if there else "not_there"), there).pack(fill="x")

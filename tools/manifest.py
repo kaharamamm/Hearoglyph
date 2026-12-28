@@ -21,5 +21,6 @@ def wheel(x):
     return {"path": f"cuda/{u['filename']}", "url": u["url"], "size": u["size"], "sha256": u["digests"]["sha256"]}
 with ThreadPoolExecutor(5) as t:
     m = list(t.map(model, MODELS.items())); w = list(t.map(wheel, WHEELS.items()))
-json.dump({**{n: o for n, o, _ in m}, "cuda": w}, open("hearoglyph/manifest.json", "w"), indent=1)
+old = json.load(open("hearoglyph/manifest.json"))          # "voice" and "tool", the assistant's, are pinned by hand
+json.dump({**{n: o for n, o, _ in m}, "cuda": w, **{k: old[k] for k in ("voice", "tool")}}, open("hearoglyph/manifest.json", "w"), indent=1)
 print([(n, l, round(sum(f["size"] for f in o) / 1e6)) for n, o, l in m], [(f["path"], round(f["size"] / 1e6)) for f in w])

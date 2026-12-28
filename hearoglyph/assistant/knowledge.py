@@ -1,5 +1,5 @@
 """What the assistant knows: files and notes in data/assistant/knowledge, read as text, and the questions it had no answer for."""
-import csv, datetime, io, os, re, shutil, subprocess, tempfile, zipfile
+import csv, datetime, io, os, re, shutil, zipfile
 import xml.etree.ElementTree as X
 
 from . import FILES
@@ -8,7 +8,6 @@ DIR, OPEN = os.path.join(FILES, "knowledge"), os.path.join(FILES, "unanswered.tx
 FAQ = "faq.txt"
 KINDS = (".pdf", ".docx", ".xlsx", ".csv", ".txt", ".md")
 LIMIT = 200_000          # characters of all of it together; it is sent with every conversation
-PDF = next((p for p in (shutil.which("pdftotext"), r"C:\Program Files\Git\mingw64\bin\pdftotext.exe") if p and os.path.exists(p)), None)
 
 
 class Problem(Exception): pass
@@ -18,13 +17,13 @@ def tag(e): return e.tag.rsplit("}", 1)[-1]
 def find(e, name): return [x for x in e.iter() if tag(x) == name]
 
 def _pdf(path):
-    if not PDF: raise Problem(say("no_pdf"))
-    with tempfile.TemporaryDirectory() as d:
-        shutil.copy(path, d + "/a.pdf")          # a plain name: the reader does not take every letter
-        r = subprocess.run([PDF, "-layout", "-enc", "UTF-8", "a.pdf", "a.txt"], cwd=d, capture_output=True, creationflags=subprocess.CREATE_NO_WINDOW)
-        if not os.path.exists(d + "/a.txt"): raise Problem(say("pdf_locked" if b"assword" in r.stderr else "pdf_bad"))
-        t = open(d + "/a.txt", encoding="utf8", errors="replace").read()
-    return re.sub(r" {3,}", "   ", t), say("pages", max(1, t.count("\f")))
+    import pypdfium2 as P
+    try: d = P.PdfDocument(open(path, "rb").read())
+    except P.PdfiumError as e: raise Problem(say("pdf_locked" if "assword" in str(e) else "pdf_bad"))
+    try: out = [p.get_textpage().get_text_bounded() for p in d]
+    except P.PdfiumError: raise Problem(say("pdf_bad"))
+    finally: d.close()
+    return re.sub(r" {3,}", "   ", "\n\n".join(out).replace("\r", "").replace("\ufffe", "-")), say("pages", len(out))
 
 def _docx(path):
     body = find(X.fromstring(zipfile.ZipFile(path).read("word/document.xml")), "body")[0]

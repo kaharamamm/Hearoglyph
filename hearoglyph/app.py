@@ -61,7 +61,8 @@ class App(tk.Tk):
         self.ui = self.settings.get("ui") if self.settings.get("ui") in ("en", "tr") else texts.windows_language()
         self.events = queue.Queue()
         self.engine = self.page = None
-        self.sections = self._sections() if assistant.available() else None
+        self.sections = self._sections() if assistant.possible() else None
+        self.installer = None                    # the assistant's, while it runs
         self.listeners = {}                      # who -> Listener
         self.paragraphs, self.live = [], {}      # [(who, text)], who -> (text, new paragraph)
         self.history = []                        # [(time, text)] of what was copied
@@ -70,7 +71,7 @@ class App(tk.Tk):
             self.keys.start()
         self.protocol("WM_DELETE_WINDOW", self.quit_app)
         tier = self.settings.get("tier")
-        if self.sections and self.settings.get("section") == "assistant" and not download.missing("fast"):
+        if self.sections and self.settings.get("section") == "assistant" and assistant.ready() and not download.missing("fast"):
             self.open_assistant()
         elif tier in download.TIERS and not download.missing(tier):
             self.start(tier)
@@ -97,7 +98,7 @@ class App(tk.Tk):
             self.page.destroy()
         self.page = page(self)
         if self.sections:
-            here = "write" if page is MainPage else "assistant" if page.__name__ == "Assistant" else None
+            here = "write" if page is MainPage else "assistant" if page.__name__.startswith("Assistant") else None
             for name, b in self.section_buttons.items():
                 b.config(style="Main.TButton" if name == here else "TButton")
             self.sections.pack(fill="x") if here else self.sections.pack_forget()
@@ -125,16 +126,17 @@ class App(tk.Tk):
 
     def open_assistant(self):
         from .assistant.page import Assistant
+        from .assistant.setup import AssistantSetup
         if isinstance(self.page, Assistant):
             return
-        if download.missing("fast"):             # it listens with these models
-            return self.show(SetupPage)
         self.keep(section="assistant")
-        self.stop()
-        self.minsize(self.px(740), self.px(510))
+        ready = assistant.ready() and not download.missing("fast")
+        if ready:
+            self.stop()
+        self.minsize(self.px(740), self.px(510 if ready else 590))
         if self.winfo_width() < self.px(740):
             self.geometry(f"{self.px(760)}x{self.px(600)}")
-        self.show(Assistant)
+        self.show(Assistant if ready else AssistantSetup)
 
     def start(self, tier):
         """Loads the models of a tier and opens the main page."""
@@ -209,6 +211,8 @@ class App(tk.Tk):
     def quit_app(self):
         if isinstance(self.page, SetupPage):
             self.page.cancel.set()
+        if self.installer:
+            self.installer.stop()
         self.keys.stop()
         self.stop()
         self.page.destroy()      # the assistant closes its voice and sound here

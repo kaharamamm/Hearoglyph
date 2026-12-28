@@ -58,13 +58,22 @@ def missing(tier):
     return [f for f in items if not _done(f)]
 
 
+def absent(group):
+    """What the assistant's voice still needs: "voice" the model, "voice+tool" also what its tool is installed from."""
+    return [f for k in group.split("+") for f in MANIFEST[k] if not _done(f)]
+
+
 def size(tier):
     return sum(f["size"] for f in missing(tier))
 
 
 def fetch(tier, progress, cancel):
     """Downloads what is missing. progress(done_bytes, total_bytes); cancel is a threading.Event."""
-    items = missing(tier)
+    fetch_files(missing(tier), progress, cancel)
+
+
+def fetch_files(items, progress, cancel, room=0):
+    """The same for a list of files; room: bytes needed besides them."""
     total = sum(f["size"] for f in items)
     count = [0]
     lock = threading.Lock()
@@ -75,9 +84,9 @@ def fetch(tier, progress, cancel):
             progress(count[0], total)
 
     # cuBLAS is unpacked next to its archive, so it needs its own size again.
-    need = total + sum(800 << 20 for f in items if f["path"].startswith("cuda/"))
-    if shutil.disk_usage(DATA).free < need + (200 << 20):
-        raise NoSpace
+    need = total + sum(800 << 20 for f in items if f["path"].startswith("cuda/")) + room + (200 << 20)
+    if shutil.disk_usage(DATA).free < need:
+        raise NoSpace(need)
     for f in items:
         _file(f, add, cancel)
 
@@ -158,7 +167,7 @@ def _file(item, add, cancel):
         raise OSError("the downloaded file is damaged")
     part.replace(target)
     state.unlink(missing_ok=True)
-    if target.suffix == ".whl":
+    if item["path"].startswith("cuda/"):
         with zipfile.ZipFile(target) as z:
             for name in z.namelist():
                 base = name.rsplit("/", 1)[-1]

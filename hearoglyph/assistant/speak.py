@@ -3,7 +3,7 @@ import collections, json, os, struct, subprocess, threading, time
 import numpy as np
 import pyaudiowpatch as pyaudio
 
-from . import FILES, VOICE, tool
+from . import FILES, VOICE, start, tool
 HELPER = os.path.join(os.path.dirname(os.path.abspath(__file__)), "voice", "helper.py")
 RATE = 24000
 STEP = 960                 # 20 ms at 48 kHz
@@ -118,7 +118,7 @@ class Speaker:
         self.line = []                     # (id, samples or None at a sentence's end)
         self.busy = set()                  # sentences not yet heard to the end
         log = open(os.path.join(FILES, "voice.log"), "w", encoding="utf8")
-        python, models = tool(); self.p = subprocess.Popen([python, HELPER, VOICE, models], stdin=subprocess.PIPE, stdout=subprocess.PIPE, stderr=log,
+        python, models = tool(); self.p = start([python, HELPER, VOICE, models], stdin=subprocess.PIPE, stdout=subprocess.PIPE, stderr=log,
                                   creationflags=subprocess.CREATE_NO_WINDOW)
         threading.Thread(target=self._read, daemon=True).start()
         threading.Thread(target=self._play, daemon=True).start()

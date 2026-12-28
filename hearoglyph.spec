@@ -7,7 +7,8 @@ StringStruct('CompanyName', 'MCVC Games'), StringStruct('FileDescription', 'Hear
 StringStruct('LegalCopyright', 'Copyright (c) 2026 Ahmet Kadir Zengin, MCVC Games'), StringStruct('ProductName', 'Hearoglyph'),
 StringStruct('ProductVersion', '{v}')])]), VarFileInfo([VarStruct('Translation', [1033, 1200])])])""")
 a = Analysis(["run.pyw"], pathex=["."],
-    datas=[("hearoglyph/version.txt", "hearoglyph"), ("hearoglyph/manifest.json", "hearoglyph"), ("LICENSE", "."), ("NOTICE", "."),
+    datas=[("hearoglyph/version.txt", "hearoglyph"), ("hearoglyph/manifest.json", "hearoglyph"), 
+           *[(f"hearoglyph/assistant/voice/{f}", "hearoglyph/assistant/voice") for f in ("helper.py", "fast.py", "packages.txt")], ("LICENSE", "."), ("NOTICE", "."),
            ("THIRD-PARTY-NOTICES.txt", "."), ("assets/hearoglyph.ico", "assets"), ("assets/icon-64.png", "assets"), ("assets/mcvc-games.png", "assets")]
           + collect_data_files("faster_whisper"),
     hiddenimports=["faster_whisper"],
