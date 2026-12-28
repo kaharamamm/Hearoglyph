@@ -16,7 +16,7 @@ A Windows app that writes down speech, live and on the person's own computer: wh
 - `hearoglyph/assistant/`: `page.py` (pages), `talk.py` (when and how to answer; no window), `listen.py` (programs, calls, one program's sound), `brain.py` (Claude), `knowledge.py` (files, notes, open questions), `speak.py` (voice helper, outputs, virtual microphone), `words.py` (every text and Claude's rules, two languages), `record.py` (voice recorder), `voice/` (runs in the voice tool's own Python; `fast.py` speeds Chatterbox up).
 - **Rules:** it always opens by saying that it is an AI, and no version hides that. Recordings, voices, knowledge and conversations never enter the repository (`data/` is ignored). PortAudio is opened by one thread at a time (`speak.SOUND`), or the app crashes.
 - `data/assistant/settings.json` may point to a voice tool elsewhere (`python`, `models`).
-- **Tested:** whole way with real sound, 5 of 5 questions answered properly, first sound 3 to 4 s after the question. **Not tested:** a real call, another computer, an English cloned voice.
+- **Tested:** whole way with real sound, 5 of 5 questions answered properly, first sound 3 to 4 s after the question. `tools\voice_tool.ps1` installed a second copy that speaks (its model files were copied in; only their addresses and sizes were checked online). **Not tested:** a real call, another computer, an English cloned voice.
 - **Open:** choosing one website instead of the whole browser; packing it for the installer.
 
 ## Next
